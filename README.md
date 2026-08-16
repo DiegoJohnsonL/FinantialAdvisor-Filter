@@ -12,11 +12,11 @@ Built for patch **0.5 (Runes of Aldur)**.
 
 1. Download this repo (green **Code** button → **Download ZIP**, or `git clone`).
 2. Copy these four files into `Documents\My Games\Path of Exile 2\`:
-   - `NeverSink 6-UBER-PLUS-STRICT - custom.filter`
+   - `FinantialAdvisor Filter.filter`
    - `hibdivine.mp3`
    - `HibOmenLight.mp3`
    - `Echoes.mp3`
-3. In game: **Options → Game → Item Filter**, pick **NeverSink 6-UBER-PLUS-STRICT - custom**.
+3. In game: **Options → Game → Item Filter**, pick **FinantialAdvisor Filter**.
 
 That's it. The mp3s must sit in the same folder as the `.filter` file or the custom sounds won't
 play — the filter still loads fine without them, it just falls back to the default alert.
@@ -203,7 +203,7 @@ above applies — re-download it here whenever you want newer economy data.
 ## Rebuilding from scratch
 
 ```bash
-awk -f _filter-build-script.awk "path/to/stock-6-uber-plus-strict.filter" > "NeverSink 6-UBER-PLUS-STRICT - custom.filter"
+awk -f _filter-build-script.awk "path/to/stock-6-uber-plus-strict.filter" > "FinantialAdvisor Filter.filter"
 ```
 
 The script keys off NeverSink's stable `$type->` / `$tier->` rule tags rather than line numbers,
