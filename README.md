@@ -1,4 +1,4 @@
-# PoE2 Loot Filter — customised 6-UBER-PLUS-STRICT
+# FinantialAdvisor Filter
 
 A personal build of [NeverSink's PoE2 filter](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2),
 tuned to cut floor clutter hard while never hiding anything worth currency — plus a nightly script
@@ -149,6 +149,54 @@ but a genuinely new base would surface the same way.
   `Precursor Tablet` where the game and the filter say `Irradiated Tablet`. NeverSink's aspect
   data is treated as authoritative for `name → base`, and any base the filter doesn't recognise is
   skipped rather than guessed at.
+
+---
+
+## Keeping your filter up to date
+
+Three things go stale on different clocks. Once the scheduled task is running, only one of them
+needs anything from you.
+
+| What ages | How it refreshes | How often |
+|---|---|---|
+| Unique prices | automatic — the nightly task pulls poe2scout | daily |
+| NeverSink's tiering, new bases, new rules | you re-select the online filter in game | ~monthly |
+| The build script in this repo | `git pull` | rarely |
+
+**Daily — automatic.** The scheduled task rebuilds your `.filter` every morning: fresh prices,
+all customisations reapplied, previous version kept as `.bak`. Reload the filter in game (or just
+restart the client) to pick it up. Nothing to do.
+
+**Monthly — about ten seconds.** The updater builds on the FilterBlade-generated copy the game
+caches in `OnlineFilters\`, and that copy only refreshes when the client downloads it. So once a
+month, or whenever a new patch lands: **Options → Game → Item Filter**, switch to the **online**
+list, select **NeverSink 6-UBER-PLUS-STRICT**, then switch back to your custom one. That pulls a
+freshly generated base with NeverSink's latest economy tiering, and the next nightly run picks it
+up automatically.
+
+The script tells you when this is overdue:
+
+```
+base filter : 4pQrzmUJ  (VERSION 0.10.3)
+  WARNING: no economy datestamp on that version - this looks like the GitHub release, which lags.
+```
+
+A healthy base looks like `VERSION 0.10.3.2026.225.13` — the `.YYYY.DDD.N` suffix is the
+generation date. NeverSink's GitHub release carries a bare version number and can trail the
+FilterBlade build by weeks, which is why the cached copy is preferred.
+
+**Rarely — `git pull`.** You do **not** need to re-download the `.filter` from this repo. After
+setup your filter is regenerated locally from your own cached base plus live prices, so the copy
+here is only a starting point. Pull only if the build script itself changes:
+
+```bash
+git pull
+```
+
+then re-copy `_filter-build-script.awk` into `Documents\My Games\Path of Exile 2\`.
+
+**Not using the updater?** Then the `.filter` in this repo is a fixed snapshot and none of the
+above applies — re-download it here whenever you want newer economy data.
 
 ---
 
