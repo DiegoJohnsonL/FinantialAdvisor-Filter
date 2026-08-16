@@ -1,0 +1,6 @@
+# Generated at runtime by the economy updater
+_filter-cache/
+_filter-economy-update.log
+*.bak
+*.bak-*
+staged.filter

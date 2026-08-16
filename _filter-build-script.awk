@@ -1,0 +1,219 @@
+BEGIN {
+	# Rules disabled outright
+	nk = split("$type->ut->rare $tier->gear3a|$type->ut->rare $tier->j3a|$type->ut->rare $tier->j2a|$type->ut->rare $tier->j3b|$type->ut->rare $tier->anyremaining4j|$type->ut->magic $tier->gear3a|$type->ut->magic $tier->j3a|$type->ut->magic $tier->j2a|$type->ut->magic $tier->j3b|$type->ut->magic $tier->anyremaining4j|$type->gems->uncut $tier->othersupporteg|$type->rr->jewelleryeg $tier->t1 |$type->rr->jewelleryeg $tier->t2 |$type->rr->jewellery $tier->t1 |$type->endgame->normalcraft->economy $tier->group2t2 |$type->endgame->normalcraft->economy $tier->group3t2 ", KILL, "|")
+	# Optional unique rules stock ships commented out; 9L enables all of these
+	nu = split("$type->uniques $tier->overqualityuniques |$type->uniques $tier->oversocketuniques1 |$type->uniques $tier->oversocketuniques2 |$type->uniques $tier->loreweaverecipe |$type->uniques $tier->vaaltypeuniques ", UNCOMMENT, "|")
+	# Unique tiers stock hides that 9L shows
+	nf = split("$type->uniques $tier->t3boss |$type->uniques $tier->t3 ", FLIP, "|")
+	# Rules whose UnidentifiedItemTier >= 4 becomes >= 5
+	nb = split("$type->ut->rare $tier->gear4a|$type->ut->rare $tier->gear4b|$type->ut->rare $tier->j4a|$type->ut->rare $tier->j4b|$type->ut->rare $tier->j4c|$type->ut->magic $tier->gear4a|$type->ut->magic $tier->gear4b|$type->ut->magic $tier->j4a|$type->ut->magic $tier->j4b|$type->ut->magic $tier->j4c", BUMP, "|")
+	killing = 0; bumping = 0; splint = 0; jewel = 0
+}
+
+function isrule(s, arr, n,   i) { for (i = 1; i <= n; i++) if (index(s, arr[i])) return 1; return 0 }
+
+# ---------- Header note ----------
+/^# BUILDNOTES:/ {
+	print
+	print "#"
+	print "#------------------------------------"
+	print "# CUSTOMIZED COPY - built on stock 6-UBER-PLUS-STRICT. Search [CUSTOM] for each edit."
+	print "# BASE: use the FilterBlade-generated copy the game caches in OnlineFilters\\4pQrzmUJ, NOT the"
+	print "#       GitHub release - GitHub lags the economy retiering by weeks. See the VERSION line above:"
+	print "#       a .YYYY.DDD.N suffix means economy-fresh, a bare 0.10.3 means the stale GitHub build."
+	print "#------------------------------------"
+	print "# 1) Exalted Orb: shown only in stacks of 2+. Greater/Perfect Exalted unchanged."
+	print "# 2) Splinters (Breach/Petition/Runic/Simulacrum): singles hidden, 2+ still shown."
+	print "# 3) UnidentifiedItemTier: endgame gear/jewellery needs tier 5. All >=2/>=3 rules disabled,"
+	print "#    all >=4 raised to >=5. Levelling (AreaLevel <= 64) left at stock."
+	print "# 4) Uniques: multispecial/multispecialhigh untouched - they keep Headhunter (Heavy Belt),"
+	print "#    Mageblood (Utility Belt) and Astramentis (Stellar Amulet) visible."
+	print "# 5) Belts: magic/rare only at UnidentifiedItemTier 5. White belts left at STOCK behaviour"
+	print "#    (Heavy Belt + Utility Belt via the chancing rule only). Unique belts untouched."
+	print "# 6) Jewels: STOCK behaviour - rare Emerald/Ruby/Sapphire show, magic+normal hidden."
+	print "# 7) Greater orbs: only Exalted and above. Greater Jeweller's / Augmentation / Transmutation /"
+	print "#    Regal all hidden, matching 9L OmegaStrict tier d+e. Greater Exalted + Chaos stay."
+	print "# 8) Uncut Support Gems hidden in maps."
+	print "# 9) Runes: STOCK, untouched - plain/Lesser and Greater Adept-type runes stay hidden."
+	print "# 10) Endgame rare jewellery ([[1400]]) disabled entirely - matches 9L. Only tier-5 gear shows."
+	print "# 11) Uniques: ported 9L logic - T3 + T3-boss now SHOWN, and the 5 optional rules stock ships"
+	print "#     off are enabled (over-quality, over-socket x2, Loreweaver rings, Vaal-type). T4 stays hidden."
+	print "# 12) Economy crafting bases: only the ilvl 82 group survives (group1t1 + group1t2)."
+	print "#     group2t2 (ilvl 81) and group3t2 (ilvl 79) are disabled - that was the white Sacred Focus."
+	print "# 13) Uniques, $tier->hideable (184 bases): left HIDDEN, as stock. Verified against live prices -"
+	print "#     the most valuable one is ~4ex, none above 0.05 div. The nightly economy script will"
+	print "#     promote any of them that climbs past 0.5 div, so nothing valuable stays buried."
+	print "# 14) Custom drop sounds on Divine Orb, Omen of Light and Omen of Abyssal Echoes. Each sits"
+	print "#     inside a multi-base rule, so each gets a single-base rule above its parent with the"
+	print "#     parent's styling copied verbatim - only the sound changes. Needs hibdivine.mp3,"
+	print "#     HibOmenLight.mp3 and Echoes.mp3 beside the .filter file."
+	next
+}
+
+# ---------- Uniques: enable the optional rules stock ships commented out ----------
+/^#Show # .*\$type->uniques \$tier->/ { if (isrule($0, UNCOMMENT, nu)) uncom = 1 }
+uncom {
+	if ($0 ~ /^[[:space:]]*$/) { uncom = 0; print ""; next }
+	sub(/^#/, "")
+	if ($0 ~ /^Show/) sub(/$/, "   # [CUSTOM] enabled (stock has this off, 9L has it on)")
+	print
+	next
+}
+
+# ---------- Uniques: flip the T3 hides to shows, and give them audible treatment ----------
+/^Hide # .*\$type->uniques \$tier->t3/ {
+	if (isrule($0, FLIP, nf)) {
+		sub(/^Hide/, "Show")
+		print $0 "   # [CUSTOM] was Hide - 9L shows this tier"
+		flipping = 1
+		next
+	}
+}
+flipping {
+	if ($0 ~ /^[[:space:]]*$/) {
+		print "\tPlayAlertSound 3 300"
+		print "\tPlayEffect Brown"
+		print "\tMinimapIcon 1 Brown Star"
+		print ""
+		flipping = 0
+		next
+	}
+}
+
+# ---------- Comment out disabled rules ----------
+/^(Show|Hide)/ { if (isrule($0, KILL, nk)) killing = 1 }
+killing { if ($0 ~ /^[[:space:]]*$/) { killing = 0; print ""; next } print "#" $0; next }
+
+# ---------- Raise >=4 to >=5 ----------
+/^(Show|Hide)/ { if (isrule($0, BUMP, nb)) bumping = 1 }
+bumping {
+	if ($0 ~ /^[[:space:]]*$/) { bumping = 0; print ""; next }
+	if ($0 ~ /^[[:space:]]+UnidentifiedItemTier >= 4[[:space:]]*$/) { sub(/>= 4/, ">= 5"); print; next }
+}
+
+# ---------- Belt block, inserted just before the tiered-gear section ----------
+# The same header text appears in the table of contents, so only act on the 2nd occurrence.
+/^# \[\[0800\]\] High Unidentified Mod Tier$/ {
+	if (++seen0800 < 2) { print; next }
+	print "#==============================================================================================================="
+	print "# [CUSTOM] Belts - magic and rare only survive at UnidentifiedItemTier 5"
+	print "#==============================================================================================================="
+	print "# White belts are NOT touched here: they keep stock behaviour (Heavy Belt + Utility Belt show via the"
+	print "# chancing rule above, everything else white falls into the normal/magic hide layer). Uniques excluded by Rarity."
+	print ""
+	print "Show # [CUSTOM] belts the game flags AlwaysShow - never suppress these"
+	print "\tAlwaysShow True"
+	print "\tRarity Magic Rare"
+	print "\tClass == \"Belts\""
+	print "\tSetFontSize 40"
+	print "\tSetTextColor 0 240 190 255"
+	print "\tPlayAlertSound 3 300"
+	print "\tPlayEffect Blue Temp"
+	print ""
+	print "Show # [CUSTOM] magic/rare belts - tier 5 only"
+	print "\tUnidentifiedItemTier >= 5"
+	print "\tRarity Magic Rare"
+	print "\tClass == \"Belts\""
+	print "\tAreaLevel >= 65"
+	print "\tSetFontSize 42"
+	print "\tSetTextColor 0 240 190 255"
+	print "\tSetBorderColor 0 240 190 255"
+	print "\tSetBackgroundColor 0 75 30 255"
+	print "\tPlayAlertSound 3 300"
+	print "\tPlayEffect Blue"
+	print "\tMinimapIcon 0 Blue Diamond"
+	print ""
+	print "Hide # [CUSTOM] every other magic/rare belt (tier 1-4 and untiered)"
+	print "\tRarity Magic Rare"
+	print "\tClass == \"Belts\""
+	print "\tAreaLevel >= 65"
+	print "\tSetFontSize 18"
+	print "\tSetBackgroundColor 20 20 0 0"
+	print ""
+	print "#==============================================================================================================="
+	print
+	next
+}
+
+# ---------- Exalted stacking + Greater Orb of Transmutation, before the tier-C currency rule ----------
+/^Show # %H6 \$type->currency \$tier->c !currency_c$/ {
+	print "Show # [CUSTOM] Exalted Orb - stacks of 2+ only"
+	print "\tStackSize >= 2"
+	print "\tClass == \"Incubators\" \"Stackable Currency\""
+	print "\tBaseType == \"Exalted Orb\""
+	print "\tSetFontSize 42"
+	print "\tSetTextColor 0 0 0 255"
+	print "\tSetBorderColor 0 0 0 255"
+	print "\tSetBackgroundColor 245 139 87 255"
+	print "\tPlayAlertSound 2 300"
+	print "\tPlayEffect White"
+	print "\tMinimapIcon 1 Yellow Circle"
+	print ""
+	print "Hide # [CUSTOM] single Exalted Orbs"
+	print "\tClass == \"Incubators\" \"Stackable Currency\""
+	print "\tBaseType == \"Exalted Orb\""
+	print "\tSetFontSize 18"
+	print "\tSetBackgroundColor 20 20 0 0"
+	print ""
+	print "# 9L OmegaStrict hides all four of these in its tier d/e. Greater Exalted + Greater Chaos stay visible."
+	print "Hide # [CUSTOM] Greater orbs below Exalted"
+	print "\tClass == \"Incubators\" \"Stackable Currency\""
+	print "\tBaseType == \"Greater Jeweller's Orb\" \"Greater Orb of Augmentation\" \"Greater Orb of Transmutation\" \"Greater Regal Orb\""
+	print "\tSetFontSize 18"
+	print "\tSetBackgroundColor 20 20 0 0"
+	print ""
+	print
+	next
+}
+
+# ---------- Splinters: replace the no-StackSize T5 rule with a Hide ----------
+/^Show # %H6 \$type->currency->splinter \$tier->t5 !fragments_splinter5$/ {
+	print "Hide # [CUSTOM] single splinters hidden (stacks of 2+ still shown by the t4 rule above)"
+	print "\tClass == \"Incubators\" \"Stackable Currency\""
+	print "\tBaseType == \"Breach Splinter\" \"Petition Splinter\" \"Runic Splinter\" \"Simulacrum Splinter\""
+	print "\tSetFontSize 18"
+	print "\tSetBackgroundColor 20 20 0 0"
+	splint = 1
+	next
+}
+splint { if ($0 ~ /^[[:space:]]*$/) { splint = 0; print "" } next }
+
+# ---------- Custom drop sounds ----------
+# Divine Orb, Omen of Light and Omen of Abyssal Echoes each live inside a multi-base rule.
+# Each gets a single-base rule directly above its parent, styling copied verbatim so only the
+# sound differs. CustomAlertSoundOptional, not CustomAlertSound: a missing mp3 then falls back
+# to the default sound instead of breaking the whole filter load.
+function soundrule(title, cls, base, style, sound,   n, i, parts) {
+	print "Show # [CUSTOM] " title " - custom drop sound"
+	print "\tClass == " cls
+	print "\tBaseType == \"" base "\""
+	n = split(style, parts, "|")
+	for (i = 1; i <= n; i++) print "\t" parts[i]
+	print "\tCustomAlertSoundOptional \"" sound "\" 300"
+	print ""
+}
+
+/^Show # \$type->currency \$tier->s !apex_stier$/ {
+	soundrule("Divine Orb", "\"Incubators\" \"Stackable Currency\"", "Divine Orb", \
+	          "SetFontSize 45|SetTextColor 255 0 0 255|SetBorderColor 255 0 0 255|SetBackgroundColor 255 255 255 255|PlayEffect Red|MinimapIcon 0 Red Star", \
+	          "hibdivine.mp3")
+	print; next
+}
+
+/^Show # \$type->currency->omen \$tier->s !apex_stier$/ {
+	soundrule("Omen of Light", "\"Omen\"", "Omen of Light", \
+	          "SetFontSize 45|SetTextColor 255 0 0 255|SetBorderColor 255 0 0 255|SetBackgroundColor 255 255 255 255|PlayEffect Red|MinimapIcon 0 Red Star", \
+	          "HibOmenLight.mp3")
+	print; next
+}
+
+/^Show # %H8 \$type->currency->omen \$tier->a !currency_a$/ {
+	soundrule("Omen of Abyssal Echoes", "\"Omen\"", "Omen of Abyssal Echoes", \
+	          "SetFontSize 45|SetTextColor 255 255 255 255|SetBorderColor 255 255 255 255|SetBackgroundColor 245 105 90 255|PlayEffect Red|MinimapIcon 0 Red Circle", \
+	          "Echoes.mp3")
+	print; next
+}
+
+# ---------- Jewels: left at STOCK. Rare Emerald/Ruby/Sapphire show, magic/normal stay hidden. ----------
+
+{ print }
