@@ -152,6 +152,30 @@ but a genuinely new base would surface the same way.
 
 ---
 
+## Optional: apply the filter inside Ritual windows
+
+PoE2 has a hidden setting (no in-game menu for it) that makes your loot filter apply to the
+Ritual **Favours window**: rewards get the filter's styling, and anything the filter hides
+disappears from the list — a big declutter when a ritual offers 60 items.
+
+Toggle it with the included script (run with the game **closed**):
+
+```powershell
+.\_toggle-ritual-filter.ps1          # flip on/off
+.\_toggle-ritual-filter.ps1 -Status  # check current state
+```
+
+It finds `poe2_production_Config.ini` automatically, backs it up first, and flips
+`apply_item_filter_to_ritual`. Takes effect on next game launch.
+
+**Trade-off to know about:** the window is no longer a complete listing. With this filter's
+strictness that means cheap (`hideable`-tier) uniques, single Exalted Orbs, single splinters,
+sub-Exalted greater orbs, uncut support gems and rare gear below mod-tier 5 won't appear as
+ritual offers. Omens, lineage gems, Divines and everything valuable show normally. If you'd
+rather see every ritual offer, leave it off — it's off by default.
+
+---
+
 ## Keeping your filter up to date
 
 Three things go stale on different clocks. Once the scheduled task is running, only one of them

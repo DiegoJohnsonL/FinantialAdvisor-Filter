@@ -23,7 +23,8 @@ SOFTWARE.
 ---
 
 This license covers the build and update scripts in this repository
-(_filter-build-script.awk, _filter-economy-update.ps1) and the README.
+(_filter-build-script.awk, _filter-economy-update.ps1,
+_toggle-ritual-filter.ps1) and the README.
 
 The .filter file is derived from NeverSink's Indepth Loot Filter for Path of
 Exile 2, which is MIT licensed:
