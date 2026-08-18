@@ -137,7 +137,7 @@ if ($needAspects) {
 #             NeverSink's data is authoritative here because the filter is built from it.
 $noDrop     = @{}
 $aspectBase = @{}
-$aspects = (Get-Content $aspectFile -Raw | ConvertFrom-Json).Aspects
+$aspects = ([System.IO.File]::ReadAllText($aspectFile, (New-Object System.Text.UTF8Encoding($false))) | ConvertFrom-Json).Aspects
 foreach ($baseProp in $aspects.PSObject.Properties) {
     foreach ($u in $baseProp.Value) {
         if ($u.Aspects -contains 'NonWorldDrop' -or $u.Aspects -contains 'NonDrop') { $noDrop[$u.Name] = $true }
@@ -206,7 +206,9 @@ $rank = @{ t1 = 3; multispecialhigh = 3; sekhemaring = 3; t2 = 2; multispecial =
            t3 = 1; t3boss = 1; hideable = 0 }
 $current = @{}
 $inRule = $false; $ruleTier = ''
-foreach ($line in Get-Content $BaseFilter) {
+# Explicit UTF-8: the online filters carry no BOM, so PS 5.1's Get-Content would
+# fall back to the ANSI codepage and corrupt accented base names.
+foreach ($line in [System.IO.File]::ReadAllLines($BaseFilter, (New-Object System.Text.UTF8Encoding($false)))) {
     if ($line -match '^(Show|Hide)\b.*\$type->uniques \$tier->([A-Za-z0-9]+)') {
         $inRule = $true; $ruleTier = $Matches[2]; continue
     }
@@ -313,10 +315,14 @@ $block += ''
 
 # --------------------------------------------------------- 8. build and splice
 $staged = Join-Path $CacheDir 'staged.filter'
-& $awk -f $BuildAwk $BaseFilter | Set-Content -Path $staged -Encoding utf8
+# Redirect via cmd.exe, NOT a PowerShell pipe. A PS pipe decodes the child's
+# stdout with [Console]::OutputEncoding - under Task Scheduler that is the OEM
+# codepage, which mangles every non-ASCII base name (Mórrigan's Insight -> M├│rrigan's).
+# cmd's '>' is byte-for-byte, so UTF-8 survives regardless of codepage.
+& $env:ComSpec /c "`"$awk`" -f `"$BuildAwk`" `"$BaseFilter`" > `"$staged`""
 if ($LASTEXITCODE -ne 0) { throw "awk failed with exit code $LASTEXITCODE" }
 
-$body = Get-Content $staged
+$body = [System.IO.File]::ReadAllLines($staged, (New-Object System.Text.UTF8Encoding($false)))
 $anchor = -1
 for ($i = 0; $i -lt $body.Count; $i++) {
     if ($body[$i] -match '^# !! Waypoint c11\.uniques\.t1\b') { $anchor = $i; break }
@@ -345,6 +351,15 @@ for ($i = 0; $i -lt $final.Count; $i++) {
     if ($inBlock -and $l -match '^\s*#')    { Say "  ERROR comment inside rule at line $($i+1): $l"; $bad++ }
 }
 if ($final -match 'BaseType\s*==\s*$') { Say "  ERROR empty BaseType list emitted"; $bad++ }
+
+# Mojibake tripwire. A codepage mishap turns UTF-8 into box-drawing / replacement
+# characters, and the game then rejects the whole filter with "Unable to parse
+# parameter for BaseType rule". None of these ever appear in a healthy filter.
+$mojibake = $final | Select-String -Pattern '[─-╿�]|Ã.|â€' | Select-Object -First 3
+if ($mojibake) {
+    foreach ($m in $mojibake) { Say "  ERROR mojibake on line $($m.LineNumber): $($m.Line.Trim())" }
+    $bad++
+}
 if ($bad -gt 0) { throw "$bad structural problem(s) - refusing to install." }
 Say "structure   : OK  ($($final.Count) lines)"
 

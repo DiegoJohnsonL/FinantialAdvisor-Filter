@@ -12,6 +12,13 @@ BEGIN {
 
 function isrule(s, arr, n,   i) { for (i = 1; i <= n; i++) if (index(s, arr[i])) return 1; return 0 }
 
+# ---------- Strip the online-filter metadata header ----------
+# The base is the copy the game downloaded into OnlineFilters\, so it starts with
+# "#Online Item Filter" plus a #hash: of the original bytes. We rewrite the content, so that
+# hash is wrong, and a local file has no business claiming to be a synced online filter.
+NR < 15 && /^#Online Item Filter$/ { next }
+NR < 15 && /^#(name|version|realm|errors|hash|filterVersion|filterType|lastUpdate|monthTimeStamp):/ { next }
+
 # ---------- Header note ----------
 /^# BUILDNOTES:/ {
 	print

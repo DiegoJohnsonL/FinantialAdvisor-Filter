@@ -1,13 +1,3 @@
-#Online Item Filter
-#name:NeverSink-6uberplu-poe2
-#version:4.5.0
-#realm:poe2
-#errors:
-#hash:e56624f4d16b5f66afc6575093cb6d64
-#filterVersion:0.10.3.2026.225.13
-#filterType:Normal
-#lastUpdate:2026-08-13T13:23:58Z
-#monthTimeStamp:1520
 #===============================================================================================================
 # NeverSink's Indepth Loot Filter - for Path of Exile 2
 #===============================================================================================================
@@ -3916,7 +3906,7 @@ Show # $type->uniques $tier->sekhemaring !uniques_a
 #===============================================================================================================
 # [CUSTOM][ECONOMY] Live market overrides - regenerated in full on every run, do not hand-edit
 #===============================================================================================================
-# Generated 2026-08-16 16:44 from api.poe2scout.com | league: Runes of Aldur | 1 divine = 307 ex
+# Generated 2026-08-18 14:37 from api.poe2scout.com | league: Runes of Aldur | 1 divine = 353 ex
 # Thresholds: S >= 10 div, A >= 2 div, B >= 0.5 div. Minimum 20 live listings.
 # Prices are the median of the trailing price log, taken on the best unique each base can actually drop.
 # Uniques NeverSink flags NonWorldDrop are excluded (62 of them) - they never drop from monsters,
